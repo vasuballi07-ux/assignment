@@ -1,0 +1,72 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Coach dashboard · Upskill{% endblock %}
+{% block content %}
+<div class="page-shell">
+  <div class="page-heading"><div><span class="eyebrow">COACH DASHBOARD · {{ center.name|upper }}</span><h1>Keep every learner moving.</h1><p>A focused view of progress, momentum, and the next right step.</p></div><div class="date-pill">{% now "D, M j" %}</div></div>
+  {% if error %}<div class="alert error" role="alert">{{ error }}</div>{% endif %}
+  {% for message in messages %}<div class="alert {{ message.tags }}" role="status">{{ message }}</div>{% endfor %}
+  <section class="overview" aria-label="Center overview">
+    <div class="overview-primary"><span class="overview-icon">◎</span><div><span class="eyebrow">YOUR CENTER</span><strong>{{ learners|length }} learners</strong><span>in your current roster</span></div></div>
+    <div class="overview-risk"><span class="risk-orb">!</span><div><strong>{{ risk_count }} learner{{ risk_count|pluralize }} to check in with</strong><span>Inactive for over 3 days in an active course</span></div></div>
+    <span class="overview-note">Select a learner to see their plan <span aria-hidden="true">↘</span></span>
+  </section>
+  <div class="workspace">
+    <aside class="student-panel">
+      <div class="panel-title"><div><span class="eyebrow">01 / PEOPLE</span><h2>Learners</h2></div><span class="count-pill">{{ learners|length }}</span></div>
+      {% if learners %}
+        <div class="student-list" role="list">
+        {% for learner in learners %}
+          <a role="listitem" class="student-row {% if learner.pk == selected.pk %}selected{% endif %}" href="?student={{ learner.pk }}&center={{ center.pk }}" aria-current="{% if learner.pk == selected.pk %}true{% else %}false{% endif %}">
+            <span class="avatar {% cycle 'warm' 'cool' %}">{{ learner.name|first }}</span>
+            <span class="student-row-text"><strong>{{ learner.name }}</strong><small>{{ learner.snapshot.active_days }}/7 active days</small></span>
+            {% if learner.snapshot.at_risk %}<span class="status-dot risk" title="Needs a check-in"></span>{% else %}<span class="status-dot good" title="On track"></span>{% endif %}
+          </a>
+        {% endfor %}
+        </div>
+        <div class="legend"><span><i class="status-dot good"></i>On track</span><span><i class="status-dot risk"></i>Needs check-in</span></div>
+      {% else %}<div class="empty-mini">No learners are assigned to this center yet.</div>{% endif %}
+    </aside>
+    <div class="main-column">
+      {% if selected %}
+      <section class="profile-card">
+        <div class="profile-top"><div class="profile-identity"><span class="avatar large">{{ selected.name|first }}</span><div><span class="eyebrow">LEARNER PROFILE</span><h2>{{ selected.name }}</h2><span class="muted">Learning in {{ center.name }}</span></div></div><span class="activity-badge">{% if snapshot.at_risk %}<i class="status-dot risk"></i> Needs check-in{% else %}<i class="status-dot good"></i> On track{% endif %}</span></div>
+        <div class="profile-details"><div><span class="detail-label">LEARNING GOALS</span><div class="chips">{% for goal in selected.goals.all %}<span class="chip goal">{{ goal.name }}</span>{% empty %}<span class="muted">No goals set</span>{% endfor %}</div></div><div><span class="detail-label">EARNED SKILLS <span class="info-tip" title="A skill is earned at 80% course progress">ⓘ</span></span><div class="chips">{% for skill in snapshot.earned_skills %}<span class="chip earned">✓ {{ skill.name }}</span>{% empty %}<span class="muted">None earned yet</span>{% endfor %}</div></div></div>
+        <div class="activity-strip"><span class="activity-icon">◷</span><strong>{{ snapshot.active_days }} of 7 days active</strong><span class="muted">Recorded learning activity this week</span></div>
+      </section>
+      <div class="content-grid">
+        <section class="section-card courses-card">
+          <div class="section-heading"><div><span class="eyebrow">02 / PROGRESS</span><h2>My courses</h2></div><span class="count-pill">{{ snapshot.cards|length }}</span></div>
+          {% for card in snapshot.cards %}
+            <div class="course-row">
+              <div class="course-row-top"><div><span class="course-icon">▦</span><strong>{{ card.enrollment.course.title }}</strong></div><span class="course-state {% if card.enrollment.is_complete %}complete{% elif card.is_at_risk %}risk{% else %}good{% endif %}">{% if card.enrollment.is_complete %}Complete{% elif card.is_at_risk %}At risk{% else %}On track{% endif %}</span></div>
+              <div class="progress-meta"><span>{{ card.enrollment.completed_lessons }} of {{ card.enrollment.course.total_lessons }} lessons</span><strong>{{ card.enrollment.percent_complete }}%</strong></div>
+              <div class="progress-track" role="progressbar" aria-valuenow="{{ card.enrollment.percent_complete }}" aria-valuemin="0" aria-valuemax="100" aria-label="{{ card.enrollment.course.title }} progress"><span style="width:{{ card.enrollment.percent_complete }}%"></span></div>
+              <small class="last-active">{% if card.last_active %}Last active {{ card.last_active|timesince }} ago{% else %}No learning activity yet{% endif %}</small>
+            </div>
+          {% empty %}
+            <div class="empty-state"><span class="empty-icon">◇</span><h3>No courses yet</h3><p>Start with the recommendation to build toward a goal.</p></div>
+          {% endfor %}
+        </section>
+        <div class="right-stack">
+          <section class="recommend-card">
+            <span class="eyebrow light">03 / NEXT STEP</span><div class="recommend-decoration">✦</div>
+            <h2>Recommend next</h2>
+            {% if recommendation %}
+              <div class="recommend-course"><span class="recommend-icon">↗</span><div><small>TOP PICK</small><strong>{{ recommendation.course.title }}</strong></div></div>
+              <p>{{ recommendation.reason }}</p>
+              <form method="post" action="{% url 'enroll' %}" class="enroll-form">{% csrf_token %}<input type="hidden" name="student" value="{{ selected.pk }}"><input type="hidden" name="course" value="{{ recommendation.course.pk }}"><input type="hidden" name="center" value="{{ center.pk }}"><button class="button bright" type="submit">Enroll learner <span aria-hidden="true">→</span></button></form>
+            {% else %}
+              <div class="recommend-empty"><span>✓</span><strong>No next course right now</strong><p>This learner is already enrolled in every available course on their goal path.</p></div>
+            {% endif %}
+          </section>
+          <section class="blocker-card"><span class="eyebrow">COACH NOTE</span><h3>{% if blocker %}What’s in the way?{% else %}Pathway check{% endif %}</h3>{% if blocker %}<p><strong>{{ blocker.prerequisite.title }}</strong> needs {{ blocker.remaining }} more lesson{{ blocker.remaining|pluralize }} before <strong>{{ blocker.target.title }}</strong> is eligible.</p>{% else %}<p>No prerequisite is currently blocking this learner’s goal path.</p>{% endif %}</section>
+        </div>
+      </div>
+      {% else %}
+        <div class="section-card empty-state"><h2>No learners yet</h2><p>Add a learner to this center to start tracking progress.</p></div>
+      {% endif %}
+    </div>
+  </div>
+  <footer class="site-footer">Built for steady progress, one learner at a time. <span>Upskill · Internal learning</span></footer>
+</div>
+{% endblock %}

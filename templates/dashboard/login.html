@@ -1,0 +1,18 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Sign in · Upskill{% endblock %}
+{% block content %}
+<div class="login-wrap">
+  <div class="login-intro"><span class="eyebrow">A CLEARER PATH FOR EVERY LEARNER</span><h1>Good learning starts with knowing what’s next.</h1><p>See progress, spot the students who need support, and make the next step obvious.</p></div>
+  <form class="login-card" method="post">
+    {% csrf_token %}
+    <div class="login-icon">↗</div>
+    <h2>Welcome back</h2>
+    <p>Sign in to your coach dashboard.</p>
+    {% if form.errors %}<div class="alert error" role="alert">Check your username and password, then try again.</div>{% endif %}
+    <label for="id_username">Username</label><input id="id_username" name="username" autocomplete="username" required autofocus>
+    <label for="id_password">Password</label><input id="id_password" name="password" type="password" autocomplete="current-password" required>
+    <button class="button primary wide" type="submit">Sign in <span aria-hidden="true">→</span></button>
+    <div class="demo-hint"><strong>Local demo</strong><br>Username: <code>coach</code><br>Password: <code>upskill-demo-2026</code></div>
+  </form>
+</div>
+{% endblock %}
