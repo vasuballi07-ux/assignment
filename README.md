@@ -46,7 +46,7 @@ I kept the scope to a coach workflow. There is no course browsing, course creati
 
 ## Seed data
 
-`seed_demo` imports the three students, six courses, relationships, enrollments, and lesson counts from `fwdupskilltakehome2days.zip`. It adds one labeled demo learner with no enrollment so the recommendation and enrollment flow can be exercised without inventing courses.
+`seed_demo` imports the three students, six courses, relationships, enrollments, and lesson counts from the extracted `fwdupskilltakehome2days/` JSON files or the original `fwdupskilltakehome2days.zip`. It adds one labeled demo learner with no enrollment so the recommendation and enrollment flow can be exercised without inventing courses.
 
 The supplied activity dates are historical. The command shifts all imported enrollment and activity timestamps by the same duration so the latest activity is about one day old. This preserves their relative order and gaps while making both risk states visible today. Re-running the command is idempotent for existing enrollments and does not erase enrollment progress.
 

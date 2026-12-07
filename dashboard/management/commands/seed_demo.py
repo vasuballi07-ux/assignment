@@ -21,14 +21,20 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **options):
-        path = Path(__file__).resolve().parents[3] / "fwdupskilltakehome2days.zip"
-        if not path.exists():
-            raise FileNotFoundError(f"Seed zip missing: {path}")
-        with zipfile.ZipFile(path) as archive:
+        root = Path(__file__).resolve().parents[3]
+        folder = root / "fwdupskilltakehome2days"
+        archive_path = root / "fwdupskilltakehome2days.zip"
+        names = ("students.json", "courses.json", "enrollments.json", "progress.json")
+        if folder.is_dir():
             data = {
-                name[:-5]: json.loads(archive.read(name))
-                for name in ("students.json", "courses.json", "enrollments.json", "progress.json")
+                name[:-5]: json.loads((folder / name).read_text(encoding="utf-8"))
+                for name in names
             }
+        elif archive_path.exists():
+            with zipfile.ZipFile(archive_path) as archive:
+                data = {name[:-5]: json.loads(archive.read(name)) for name in names}
+        else:
+            raise FileNotFoundError(f"Seed files missing: {folder} or {archive_path}")
         latest = max(stamp(row["lastActiveAt"]) for row in data["progress"])
         shift = timezone.now() - timedelta(days=1) - latest
         center, _ = Center.objects.get_or_create(name="North Center")
