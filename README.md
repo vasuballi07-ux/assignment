@@ -2,6 +2,8 @@
 
 A small Django dashboard for a coach to see learner momentum, understand prerequisite blockers, and enroll someone in one useful next course. The catalog contains exactly the six courses in the supplied zip.
 
+**Live demo:** https://upskill-dashboard-8my9.onrender.com
+
 ## Run locally
 
 Requires Python 3.11+.
