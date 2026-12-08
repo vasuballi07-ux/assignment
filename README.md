@@ -26,9 +26,9 @@ Run checks with `python manage.py test dashboard` and `python manage.py check`.
 
 1. Select **Rohan** to see an at-risk course and the center check-in count.
 2. Select **Aisha** to see skills earned from an 83% course, alongside a prerequisite that is still incomplete.
-3. Select **Samira Khan · demo learner** to see an empty course state, a goal-based recommendation, and the **Enroll learner** action. Enrollment redirects to the updated learner view. Try a narrow browser width to see the phone layout.
+3. Select **Priya** to see the third supplied learner and her goal skills. Try a narrow browser width to see the phone layout.
 
-The two submission screenshots are [coach overview](screenshots/coach-overview.png) and [mobile recommendation](screenshots/mobile-recommendation.png). To regenerate them, run `pip install -r requirements-dev.txt`, start the server, then run `python scripts/capture_screenshots.py` (requires local Chrome).
+The two submission screenshots are [coach overview](screenshots/coach-overview.png) and [mobile at-risk view](screenshots/mobile-at-risk.png). To regenerate them, run `pip install -r requirements-dev.txt`, start the server, then run `python scripts/capture_screenshots.py` (requires local Chrome).
 
 ## Product decisions
 
@@ -48,7 +48,7 @@ I kept the scope to a coach workflow. There is no course browsing, course creati
 
 ## Seed data
 
-`seed_demo` imports the three students, six courses, relationships, enrollments, and lesson counts from the extracted `fwdupskilltakehome2days/` JSON files or the original `fwdupskilltakehome2days.zip`. It adds one labeled demo learner with no enrollment so the recommendation and enrollment flow can be exercised without inventing courses.
+`seed_demo` imports exactly the three students, six courses, relationships, enrollments, and lesson counts from the extracted `fwdupskilltakehome2days/` JSON files or the original `fwdupskilltakehome2days.zip`. All three supplied students are already enrolled in every course on their goal paths, so the recommendation area correctly shows its empty state for this dataset. The recommendation and enrollment rules are exercised with a test-only learner in the automated tests.
 
 The supplied activity dates are historical. The command shifts all imported enrollment and activity timestamps by the same duration so the latest activity is about one day old. This preserves their relative order and gaps while making both risk states visible today. Re-running the command is idempotent for existing enrollments and does not erase enrollment progress.
 

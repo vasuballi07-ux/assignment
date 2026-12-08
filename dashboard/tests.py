@@ -4,7 +4,7 @@ from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
-from .models import Activity, Center, CoachCenter, Course, Enrollment, Learner, LearnerCenterMembership
+from .models import Activity, Center, CoachCenter, Course, Enrollment, Learner, LearnerCenterMembership, LearnerGoal, Skill
 from .services import learner_snapshot, recommendation
 
 
@@ -12,16 +12,25 @@ class DashboardTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         call_command("seed_demo", verbosity=0)
+        cls.seed_count = Learner.objects.count()
         cls.aisha = Learner.objects.get(seed_id="s1")
-        cls.demo = Learner.objects.get(seed_id="demo")
         cls.c1 = Course.objects.get(seed_id="c1")
         cls.c2 = Course.objects.get(seed_id="c2")
         cls.c3 = Course.objects.get(seed_id="c3")
         cls.north = Center.objects.get(name="North Center")
         cls.south = Center.objects.get(name="South Center")
+        cls.demo = Learner.objects.create(seed_id="test-learner", name="Test Learner")
+        LearnerCenterMembership.objects.create(
+            learner=cls.demo, center=cls.north, started_at=timezone.now(),
+        )
+        for slug in ("react", "frontend"):
+            LearnerGoal.objects.create(learner=cls.demo, skill=Skill.objects.get(slug=slug))
 
     def setUp(self):
         self.client.login(username="coach", password="upskill-demo-2026")
+
+    def test_seed_has_only_the_three_supplied_students(self):
+        self.assertEqual(self.seed_count, 3)
 
     def test_earned_skill_starts_at_eighty_percent(self):
         enrollment = Enrollment.objects.get(learner=self.aisha, course=self.c2)

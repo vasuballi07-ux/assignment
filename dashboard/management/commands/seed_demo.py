@@ -17,7 +17,7 @@ def stamp(value):
 
 
 class Command(BaseCommand):
-    help = "Load the supplied zip as a small, repeatable demo dataset."
+    help = "Load the three supplied learners and six courses as a repeatable demo dataset."
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -74,11 +74,7 @@ class Command(BaseCommand):
                 )
 
         learners = {}
-        for row in data["students"] + [{
-            "id": "demo",
-            "name": "Samira Khan · demo learner",
-            "goals": ["react", "frontend"],
-        }]:
+        for row in data["students"]:
             learner, _ = Learner.objects.update_or_create(
                 seed_id=row["id"], defaults={"name": row["name"]}
             )
@@ -110,5 +106,5 @@ class Command(BaseCommand):
                     occurred_at=stamp(progress_row["lastActiveAt"]) + shift,
                 )
         self.stdout.write(self.style.SUCCESS(
-            "Seeded 3 supplied learners, 1 demo learner, 6 courses, and North Center coach."
+            "Seeded 3 supplied learners, 6 courses, and North Center coach."
         ))

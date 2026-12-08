@@ -36,8 +36,8 @@ try:
     driver.execute_cdp_cmd("Emulation.setDeviceMetricsOverride", {
         "width": 390, "height": 844, "deviceScaleFactor": 1, "mobile": True,
     })
-    driver.find_element(By.PARTIAL_LINK_TEXT, "demo learner").click()
+    driver.find_element(By.PARTIAL_LINK_TEXT, "Rohan Mehta").click()
     WebDriverWait(driver, 10).until(EC.presence_of_element_located((By.CSS_SELECTOR, ".recommend-card")))
-    save_full_page(driver, "mobile-recommendation.png")
+    save_full_page(driver, "mobile-at-risk.png")
 finally:
     driver.quit()
