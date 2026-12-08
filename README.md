@@ -81,6 +81,10 @@ The demo creates North Center with its coach and an empty South Center. Tests co
 
 Claude was **not used**. OpenAI Codex helped implement the Django models, views, UI, tests, and README. I reviewed the seed data, ran the app and tests, and inspected the desktop and mobile screenshots.
 
-## Deployment note
+## Free demo deployment
 
-Deployment is optional for this take-home and is not configured here. Before deploying, set `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=0`, and `DJANGO_ALLOWED_HOSTS`; serve static files and the app behind HTTPS. Do not reuse the demo coach password.
+`render.yaml` defines a free Render web service and PostgreSQL database. The build script installs dependencies, collects static files, migrates, and loads the demo seed. Django uses `DATABASE_URL` on Render and keeps SQLite for local work. Render supplies the hostname; the Blueprint generates `DJANGO_SECRET_KEY` and sets `DJANGO_DEBUG=0`. Static assets are served by WhiteNoise.
+
+To deploy, push this repository to GitHub, create a new Render Blueprint from that repository, and apply the Blueprint. Verify the resulting `onrender.com` URL, sign in as `coach`, and try an enrollment. The demo credential is intentionally public and the data is synthetic; use a different authentication setup for real student data.
+
+Render's free web service sleeps after inactivity, and its free PostgreSQL database expires after 30 days. This deployment is for the interview demo, not long-term hosting.

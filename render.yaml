@@ -1,0 +1,22 @@
+databases:
+  - name: upskill-dashboard-db
+    plan: free
+    databaseName: upskill
+    user: upskill
+
+services:
+  - type: web
+    name: upskill-dashboard
+    runtime: python
+    plan: free
+    buildCommand: bash build.sh
+    startCommand: gunicorn upskill.wsgi:application --bind 0.0.0.0:$PORT --workers 1
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: upskill-dashboard-db
+          property: connectionString
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "0"
